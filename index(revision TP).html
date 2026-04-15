@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Révision TP UNICA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #09090f;
+  --surface: #12121c;
+  --surface2: #1c1c2e;
+  --border: #2a2a3f;
+  --accent: #6c63ff;
+  --accent2: #ff6584;
+  --accent3: #43e97b;
+  --text: #e8e8f0;
+  --text2: #9090aa;
+  --python: #3572A5;
+  --cpp: #f34b7d;
+  --code-bg: #0d0d1a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* ── HEADER ── */
+header {
+  position: relative;
+  padding: 80px 40px 60px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+header::before {
+  content: '';
+  position: absolute;
+  top: -100px; left: 50%;
+  transform: translateX(-50%);
+  width: 600px; height: 400px;
+  background: radial-gradient(ellipse, rgba(108,99,255,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.site-title {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: fadeDown 0.8s ease both;
+}
+
+.site-subtitle {
+  margin-top: 12px;
+  color: var(--text2);
+  font-size: 1rem;
+  font-family: 'DM Mono', monospace;
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  animation: fadeDown 0.8s 0.1s ease both;
+}
+
+.badges {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 24px;
+  animation: fadeDown 0.8s 0.2s ease both;
+}
+
+.badge {
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+.badge-python { background: rgba(53,114,165,0.2); border: 1px solid rgba(53,114,165,0.4); color: #6eb3e0; }
+.badge-cpp { background: rgba(243,75,125,0.2); border: 1px solid rgba(243,75,125,0.4); color: #ff8fab; }
+.badge-unica { background: rgba(108,99,255,0.2); border: 1px solid rgba(108,99,255,0.4); color: #a09dff; }
+
+/* ── NAV TABS ── */
+.nav-tabs {
+  display: flex;
+  gap: 0;
+  justify-content: center;
+  padding: 30px 40px 0;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  background: rgba(9,9,15,0.95);
+  backdrop-filter: blur(20px);
+  z-index: 100;
+}
+
+.nav-tab {
+  padding: 14px 24px;
+  cursor: pointer;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text2);
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.nav-tab .lang-dot {
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.dot-py { background: #6eb3e0; }
+.dot-cpp { background: #ff8fab; }
+
+/* ── MAIN LAYOUT ── */
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+/* ── SECTION ── */
+.tp-section { display: none; }
+.tp-section.active { display: block; animation: fadeIn 0.3s ease; }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-icon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+}
+.icon-py { background: rgba(53,114,165,0.15); }
+.icon-cpp { background: rgba(243,75,125,0.15); }
+
+.section-title { font-size: 1.6rem; font-weight: 700; }
+.section-desc { color: var(--text2); font-family: 'DM Mono', monospace; font-size: 0.8rem; margin-top: 2px; }
+
+/* ── EXERCISE CARD ── */
+.exo-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.exo-card:hover { border-color: rgba(108,99,255,0.4); }
+
+.exo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.exo-header-left { display: flex; align-items: center; gap: 14px; }
+
+.exo-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: rgba(108,99,255,0.1);
+  border: 1px solid rgba(108,99,255,0.2);
+  padding: 3px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.08em;
+}
+
+.exo-title { font-size: 1rem; font-weight: 600; }
+.exo-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(67,233,123,0.1);
+  border: 1px solid rgba(67,233,123,0.2);
+  color: #43e97b;
+  margin-left: 8px;
+}
+.exo-tag.optional { background: rgba(255,101,132,0.1); border-color: rgba(255,101,132,0.2); color: var(--accent2); }
+
+.exo-chevron {
+  color: var(--text2);
+  transition: transform 0.3s;
+  font-size: 1.2rem;
+}
+.exo-card.open .exo-chevron { transform: rotate(180deg); }
+
+.exo-body {
+  display: none;
+  padding: 0 24px 24px;
+  border-top: 1px solid var(--border);
+}
+.exo-card.open .exo-body { display: block; }
+
+.exo-body p {
+  color: var(--text2);
+  line-height: 1.7;
+  font-size: 0.92rem;
+  margin: 16px 0 12px;
+}
+
+.exo-body ul, .exo-body ol {
+  color: var(--text2);
+  line-height: 1.8;
+  font-size: 0.92rem;
+  padding-left: 20px;
+  margin: 8px 0 12px;
+}
+
+.exo-body li { margin-bottom: 4px; }
+
+/* ── CODE BLOCK ── */
+.code-block {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin: 16px 0;
+  overflow-x: auto;
+  position: relative;
+}
+
+.code-block::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: 10px; right: 14px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text2);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.code-block pre {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: #c9d1d9;
+  white-space: pre;
+}
+
+.kw { color: #ff7b72; }
+.fn { color: #d2a8ff; }
+.st { color: #a5d6ff; }
+.cm { color: #8b949e; font-style: italic; }
+.nm { color: #79c0ff; }
+.op { color: #ff9e64; }
+
+/* ── CORRECTION TOGGLE ── */
+.correction-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 10px 20px;
+  background: rgba(108,99,255,0.1);
+  border: 1px solid rgba(108,99,255,0.3);
+  border-radius: 8px;
+  color: var(--accent);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.05em;
+}
+.correction-btn:hover { background: rgba(108,99,255,0.2); border-color: var(--accent); }
+
+.correction-block {
+  display: none;
+  margin-top: 16px;
+  border-left: 3px solid var(--accent);
+  padding-left: 16px;
+}
+.correction-block.visible { display: block; animation: fadeIn 0.3s ease; }
+
+.correction-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+/* ── HIDDEN AI SEARCH ── */
+.ai-section {
+  margin-top: 120px;
+  padding: 40px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  opacity: 0.3;
+  transition: opacity 0.4s;
+  position: relative;
+}
+.ai-section:hover { opacity: 1; }
+
+.ai-hint {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text2);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.ai-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text2);
+  margin-bottom: 20px;
+}
+
+.ai-search-wrap {
+  display: flex;
+  gap: 10px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.ai-input {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 18px;
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.ai-input:focus { border-color: var(--accent); }
+.ai-input::placeholder { color: var(--text2); }
+
+.ai-btn {
+  padding: 12px 20px;
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.ai-btn:hover { background: #5a52e0; transform: translateY(-1px); }
+.ai-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.ai-response {
+  max-width: 600px;
+  margin: 20px auto 0;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  text-align: left;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--text);
+  display: none;
+  white-space: pre-wrap;
+}
+.ai-response.visible { display: block; animation: fadeIn 0.3s ease; }
+
+.ai-loading {
+  display: none;
+  color: var(--text2);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.8rem;
+  margin-top: 14px;
+}
+.ai-loading.visible { display: block; }
+
+.dot-anim::after {
+  content: '...';
+  animation: dots 1.2s infinite;
+}
+@keyframes dots {
+  0%,20% { content: '.'; }
+  40%,60% { content: '..'; }
+  80%,100% { content: '...'; }
+}
+
+/* ── FOOTER ── */
+footer {
+  text-align: center;
+  padding: 20px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--border);
+  letter-spacing: 0.1em;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  header { padding: 50px 20px 40px; }
+  .nav-tab { padding: 10px 14px; font-size: 0.7rem; }
+  main { padding: 24px 16px 60px; }
+  .exo-header { padding: 16px; }
+  .exo-body { padding: 0 16px 16px; }
+  .ai-search-wrap { flex-direction: column; }
+  .ai-section { padding: 30px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <h1 class="site-title">Révision TP UNICA</h1>
+  <p class="site-subtitle">M1 IM-MFA · Université Côte d'Azur · 2025-26</p>
+  <div class="badges">
+    <span class="badge badge-python">Python POO</span>
+    <span class="badge badge-cpp">C++ POO</span>
+    <span class="badge badge-unica">UCA</span>
+  </div>
+</header>
+
+<!-- ── NAV TABS ── -->
+<nav class="nav-tabs">
+  <div class="nav-tab active" onclick="showSection('py1')"><span class="lang-dot dot-py"></span>Python TP1</div>
+  <div class="nav-tab" onclick="showSection('py2')"><span class="lang-dot dot-py"></span>Python TP2</div>
+  <div class="nav-tab" onclick="showSection('py3')"><span class="lang-dot dot-py"></span>Python TP3</div>
+  <div class="nav-tab" onclick="showSection('py4')"><span class="lang-dot dot-py"></span>Python TP4</div>
+  <div class="nav-tab" onclick="showSection('cpp1')"><span class="lang-dot dot-cpp"></span>C++ TP1</div>
+  <div class="nav-tab" onclick="showSection('cpp2')"><span class="lang-dot dot-cpp"></span>C++ TP2</div>
+  <div class="nav-tab" onclick="showSection('cpp3')"><span class="lang-dot dot-cpp"></span>C++ TP3</div>
+  <div class="nav-tab" onclick="showSection('cpp4')"><span class="lang-dot dot-cpp"></span>C++ TP4</div>
+</nav>
+
+<main>
+
+<!-- ════════════════════════════════════════
+     PYTHON TP1
+════════════════════════════════════════ -->
+<section id="py1" class="tp-section active">
+  <div class="section-header">
+    <div class="section-icon icon-py">🐍</div>
+    <div>
+      <div class="section-title">Python — TP1</div>
+      <div class="section-desc">Fonctions, chaînes, dictionnaires, algorithmes de base</div>
+    </div>
+  </div>
+
+  <!-- EXO 1 -->
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 01</span>
+        <span class="exo-title">Conversion de l'heure</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Créer une fonction <code style="color:var(--accent)">conv_heure(t)</code> qui prend un nombre de secondes et retourne une chaîne au format <em>jours, heures, minutes, secondes</em>.</p>
+      <div class="code-block" data-lang="python"><pre><span class="cm"># Exemple attendu</span>
+<span class="fn">conv_heure</span>(<span class="nm">3601</span>)  <span class="cm"># → '3601 secondes correspondent à 0 jours, 1 heures, 0 minutes, 1 secondes'</span>
+<span class="fn">conv_heure</span>(<span class="nm">17112</span>) <span class="cm"># → '17112 secondes correspondent à 0 jours, 4 heures, 45 minutes, 12 secondes'</span></pre></div>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre><span class="kw">def</span> <span class="fn">conv_heure</span>(t):
+    jours   = t <span class="op">//</span> <span class="nm">86400</span>
+    reste   = t <span class="op">%</span>  <span class="nm">86400</span>
+    heures  = reste <span class="op">//</span> <span class="nm">3600</span>
+    reste   = reste <span class="op">%</span>  <span class="nm">3600</span>
+    minutes = reste <span class="op">//</span> <span class="nm">60</span>
+    secondes= reste <span class="op">%</span>  <span class="nm">60</span>
+    <span class="kw">return</span> (<span class="st">f"</span><span class="nm">{t}</span><span class="st"> secondes correspondent à </span><span class="nm">{jours}</span><span class="st"> jours, "</span>
+            <span class="st">f"</span><span class="nm">{heures}</span><span class="st"> heures, </span><span class="nm">{minutes}</span><span class="st"> minutes, </span><span class="nm">{secondes}</span><span class="st"> secondes"</span>)
+
+<span class="cm"># Tests</span>
+<span class="kw">print</span>(<span class="fn">conv_heure</span>(<span class="nm">3601</span>))
+<span class="kw">print</span>(<span class="fn">conv_heure</span>(<span class="nm">17112</span>))
+<span class="kw">print</span>(<span class="fn">conv_heure</span>(<span class="nm">156007</span>))</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXO 2 -->
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 02</span>
+        <span class="exo-title">Chaînes de caractères</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Manipuler un texte poétique : compter les caractères, découper en mots avec <code style="color:var(--accent)">split()</code>, remplacer des mots.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre>T = <span class="st">"Les sanglots longs des violons de l'automne blessent mon coeur "</span>
+T += <span class="st">"d'une langueur monotone. Tout suffocant et blême, quand sonne l'heure, "</span>
+T += <span class="st">"je me souviens des jours anciens et je pleure.\n"</span>
+
+<span class="cm"># Nombre de caractères</span>
+<span class="kw">print</span>(<span class="st">"Le nombre de caractères du texte est"</span>, <span class="fn">len</span>(T))
+
+<span class="cm"># Découpage en mots</span>
+L = T.<span class="fn">split</span>()
+<span class="kw">print</span>(<span class="st">"Taille de L :"</span>, <span class="fn">len</span>(L))
+
+<span class="cm"># Remplacements</span>
+T1 = T.<span class="fn">replace</span>(<span class="st">"jours"</span>, <span class="st">"temps"</span>).<span class="fn">replace</span>(<span class="st">"automne"</span>, <span class="st">"hiver"</span>)
+<span class="kw">print</span>(T1)</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXO 3 -->
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 03</span>
+        <span class="exo-title">Dictionnaire — Départements</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Créer un dictionnaire <code style="color:var(--accent)">depart</code> nom→numéro, puis filtrer et trier les entrées selon diverses conditions.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre>depart = {<span class="st">"Var"</span>:<span class="nm">83</span>, <span class="st">"Isere"</span>:<span class="nm">38</span>, <span class="st">"Drome"</span>:<span class="nm">26</span>,
+          <span class="st">"Vaucluse"</span>:<span class="nm">84</span>, <span class="st">"Finistere"</span>:<span class="nm">29</span>, <span class="st">"Cher"</span>:<span class="nm">18</span>}
+
+<span class="cm"># Valeurs < 30</span>
+v30 = [v <span class="kw">for</span> v <span class="kw">in</span> depart.<span class="fn">values</span>() <span class="kw">if</span> v <span class="op">&lt;</span> <span class="nm">30</span>]
+<span class="kw">print</span>(v30)
+
+<span class="cm"># Valeurs < 30 triées</span>
+v30_sort = <span class="fn">sorted</span>([v <span class="kw">for</span> v <span class="kw">in</span> depart.<span class="fn">values</span>() <span class="kw">if</span> v <span class="op">&lt;</span> <span class="nm">30</span>])
+<span class="kw">print</span>(v30_sort)
+
+<span class="cm"># Clés avec >= 6 lettres, triées par valeur croissante</span>
+cles6 = <span class="fn">sorted</span>([k <span class="kw">for</span> k <span class="kw">in</span> depart <span class="kw">if</span> <span class="fn">len</span>(k) <span class="op">&gt;=</span> <span class="nm">6</span>],
+                key=<span class="kw">lambda</span> k: depart[k])
+<span class="kw">print</span>(cles6)
+
+<span class="cm"># [Facultatif] Clés <= 5 lettres, triées valeur décroissante</span>
+cles5 = <span class="fn">sorted</span>([k <span class="kw">for</span> k <span class="kw">in</span> depart <span class="kw">if</span> <span class="fn">len</span>(k) <span class="op">&lt;=</span> <span class="nm">5</span>],
+                key=<span class="kw">lambda</span> k: depart[k], reverse=<span class="kw">True</span>)
+<span class="kw">print</span>(cles5)</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXO 4 -->
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 04</span>
+        <span class="exo-title">Discrétisation</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Utiliser <code style="color:var(--accent)">range()</code> et <code style="color:var(--accent)">numpy</code> pour discrétiser différents intervalles.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+a = <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">20</span>)        <span class="cm"># [1,20[ pas 1 → 19 valeurs</span>
+<span class="kw">for</span> x <span class="kw">in</span> a: <span class="kw">print</span>(x, end=<span class="st">" "</span>)
+
+b = <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">31</span>)        <span class="cm"># [1,30] pas 1 → 30 valeurs</span>
+<span class="kw">for</span> x <span class="kw">in</span> b: <span class="kw">print</span>(x, end=<span class="st">" "</span>)
+
+c = <span class="fn">range</span>(<span class="nm">0</span>, <span class="nm">101</span>, <span class="nm">4</span>)   <span class="cm"># [0,100] pas 4</span>
+<span class="kw">print</span>(<span class="fn">list</span>(c))
+
+d = <span class="fn">range</span>(<span class="nm">30</span>, <span class="nm">-1</span>, <span class="nm">-1</span>)  <span class="cm"># [30,...,0] ordre inverse</span>
+<span class="kw">print</span>(<span class="fn">list</span>(d))
+
+<span class="cm"># Facultatif numpy</span>
+e = np.<span class="fn">arange</span>(<span class="nm">0</span>, <span class="nm">5.1</span>, <span class="nm">0.2</span>)   <span class="cm"># [0,5] pas 0.2</span>
+f = np.<span class="fn">linspace</span>(<span class="nm">1</span>, <span class="nm">6</span>, <span class="nm">50</span>)    <span class="cm"># [1,6] 50 points</span>
+<span class="kw">print</span>(e); <span class="kw">print</span>(f)</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXO 5 -->
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 05</span>
+        <span class="exo-title">Suite de Fibonacci</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Implémenter <code style="color:var(--accent)">fibonacci1(n)</code> retournant la liste des termes u₀ à uₙ. Gérer les cas n&lt;0, n=0, n=1.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre><span class="kw">def</span> <span class="fn">fibonacci1</span>(n):
+    <span class="kw">if</span> n <span class="op">&lt;</span> <span class="nm">0</span>:
+        <span class="kw">return</span> []
+    <span class="kw">elif</span> n <span class="op">==</span> <span class="nm">0</span>:
+        <span class="kw">return</span> [<span class="nm">0</span>]
+    <span class="kw">elif</span> n <span class="op">==</span> <span class="nm">1</span>:
+        <span class="kw">return</span> [<span class="nm">0</span>, <span class="nm">1</span>]
+    fib = [<span class="nm">0</span>, <span class="nm">1</span>]
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">2</span>, n <span class="op">+</span> <span class="nm">1</span>):
+        fib.<span class="fn">append</span>(fib[<span class="nm">-1</span>] <span class="op">+</span> fib[<span class="nm">-2</span>])
+    <span class="kw">return</span> fib
+
+<span class="cm"># Tests</span>
+<span class="kw">for</span> n <span class="kw">in</span> [<span class="nm">-1</span>, <span class="nm">0</span>, <span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">10</span>, <span class="nm">15</span>, <span class="nm">25</span>]:
+    <span class="kw">print</span>(<span class="st">f"fibonacci1(</span><span class="nm">{n}</span><span class="st">) = </span><span class="nm">{fibonacci1(n)}</span><span class="st">"</span>)</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXO 6 -->
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 06</span>
+        <span class="exo-title">Racines d'un polynôme de degré 2</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Fonction <code style="color:var(--accent)">solve2([a,b,c])</code> : calcule et affiche les racines réelles d'un polynôme du second degré. Gère discriminant &gt;0, =0, &lt;0.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre><span class="kw">import</span> math
+
+<span class="kw">def</span> <span class="fn">solve2</span>(coeffs):
+    a, b, c = coeffs
+    delta = b<span class="op">**</span><span class="nm">2</span> <span class="op">-</span> <span class="nm">4</span><span class="op">*</span>a<span class="op">*</span>c
+    poly = <span class="st">f"(</span><span class="nm">{a}</span><span class="st">*x^2) + (</span><span class="nm">{b}</span><span class="st">*x) + (</span><span class="nm">{c}</span><span class="st">)"</span>
+    <span class="kw">if</span> delta <span class="op">&gt;</span> <span class="nm">0</span>:
+        x1 = (<span class="op">-</span>b <span class="op">-</span> math.<span class="fn">sqrt</span>(delta)) <span class="op">/</span> (<span class="nm">2</span><span class="op">*</span>a)
+        x2 = (<span class="op">-</span>b <span class="op">+</span> math.<span class="fn">sqrt</span>(delta)) <span class="op">/</span> (<span class="nm">2</span><span class="op">*</span>a)
+        <span class="kw">print</span>(<span class="st">f"Les racines du polynome </span><span class="nm">{poly}</span><span class="st"> sont </span><span class="nm">{x1:f}</span><span class="st"> et </span><span class="nm">{x2:f}</span><span class="st">"</span>)
+        <span class="kw">return</span> [x1, x2]
+    <span class="kw">elif</span> delta <span class="op">==</span> <span class="nm">0</span>:
+        x0 = <span class="op">-</span>b <span class="op">/</span> (<span class="nm">2</span><span class="op">*</span>a)
+        <span class="kw">print</span>(<span class="st">f"La racine double du polynome </span><span class="nm">{poly}</span><span class="st"> est </span><span class="nm">{x0:f}</span><span class="st">"</span>)
+        <span class="kw">return</span> [x0]
+    <span class="kw">else</span>:
+        <span class="kw">print</span>(<span class="st">f"Pas de racine reelle pour le polynome </span><span class="nm">{poly}</span><span class="st">"</span>)
+        <span class="kw">return</span> []</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXO 7 -->
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 07</span>
+        <span class="exo-title">Dichotomie</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Implémenter l'algorithme de dichotomie <code style="color:var(--accent)">dicho(f, a, b, kmax=50)</code> avec eps=1e-8. Tester sur f1 et f2.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre><span class="kw">import</span> math
+
+<span class="kw">def</span> <span class="fn">dicho</span>(f, a, b, kmax=<span class="nm">50</span>):
+    eps = <span class="nm">1e-8</span>
+    deb, fin = a, b
+    x = (a <span class="op">+</span> b) <span class="op">/</span> <span class="nm">2</span>
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(kmax):
+        <span class="kw">if</span> <span class="fn">abs</span>(<span class="fn">f</span>(x)) <span class="op">&lt;=</span> eps:
+            <span class="kw">break</span>
+        <span class="kw">if</span> <span class="fn">f</span>(deb) <span class="op">*</span> <span class="fn">f</span>(x) <span class="op">&lt;</span> <span class="nm">0</span>:
+            fin = x
+        <span class="kw">else</span>:
+            deb = x
+        x = (deb <span class="op">+</span> fin) <span class="op">/</span> <span class="nm">2</span>
+    <span class="kw">return</span> x
+
+<span class="cm"># Tests</span>
+f1 = <span class="kw">lambda</span> x: math.<span class="fn">sqrt</span>(<span class="nm">1</span> <span class="op">+</span> x<span class="op">**</span><span class="nm">3</span>) <span class="op">-</span> <span class="nm">7</span>
+f2 = <span class="kw">lambda</span> x: x<span class="op">**</span><span class="nm">2</span> <span class="op">-</span> <span class="nm">6</span><span class="op">*</span>x<span class="op">*</span>math.<span class="fn">sin</span>(<span class="nm">2</span><span class="op">*</span>x) <span class="op">+</span> <span class="nm">2</span>
+
+<span class="kw">print</span>(<span class="st">"f1 zero:"</span>, <span class="fn">dicho</span>(f1, <span class="op">-</span><span class="nm">1</span>, <span class="nm">50</span>))
+<span class="kw">print</span>(<span class="st">"f2 zero:"</span>, <span class="fn">dicho</span>(f2, <span class="op">-</span><span class="nm">20</span>, <span class="op">-</span><span class="nm">4</span>))</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     PYTHON TP2
+════════════════════════════════════════ -->
+<section id="py2" class="tp-section">
+  <div class="section-header">
+    <div class="section-icon icon-py">🐍</div>
+    <div>
+      <div class="section-title">Python — TP2</div>
+      <div class="section-desc">NumPy, Matplotlib, statistiques, moindres carrés</div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 01</span>
+        <span class="exo-title">Loi de Poisson</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Calculer P(X=k) pour une loi de Poisson(λ). Tracer pour λ=11, 7, 5 sur la même figure avec matplotlib.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> math
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+<span class="kw">def</span> <span class="fn">poisson</span>(lam, n):
+    <span class="kw">return</span> np.<span class="fn">array</span>([lam<span class="op">**</span>k <span class="op">/</span> math.<span class="fn">factorial</span>(k) <span class="op">*</span> math.<span class="fn">exp</span>(<span class="op">-</span>lam)
+                      <span class="kw">for</span> k <span class="kw">in</span> <span class="fn">range</span>(n)])
+
+k = np.<span class="fn">arange</span>(<span class="nm">25</span>)
+plt.<span class="fn">plot</span>(k, <span class="fn">poisson</span>(<span class="nm">11</span>, <span class="nm">25</span>), <span class="st">'r-D'</span>, label=<span class="st">'λ=11'</span>)
+plt.<span class="fn">plot</span>(k, <span class="fn">poisson</span>(<span class="nm">7</span>,  <span class="nm">25</span>), <span class="st">'g-o'</span>, label=<span class="st">'λ=7'</span>)
+plt.<span class="fn">plot</span>(k, <span class="fn">poisson</span>(<span class="nm">5</span>,  <span class="nm">25</span>), <span class="st">'k-*'</span>, label=<span class="st">'λ=5'</span>)
+plt.<span class="fn">xlabel</span>(<span class="st">'k'</span>); plt.<span class="fn">ylabel</span>(<span class="st">'P'</span>)
+plt.<span class="fn">legend</span>(); plt.<span class="fn">show</span>()</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 02</span>
+        <span class="exo-title">Jeu de données Iris</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Charger iris.txt, afficher nuages de points avec lignes moyenne/médiane, puis histogrammes à 20 bins pour chaque variable.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+data = np.<span class="fn">loadtxt</span>(<span class="st">'iris.txt'</span>, delimiter=<span class="st">','</span>, skiprows=<span class="nm">1</span>,
+                   usecols=(<span class="nm">0</span>,<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>))
+noms   = [<span class="st">'Sepal.Length'</span>, <span class="st">'Sepal.Width'</span>, <span class="st">'Petal.Length'</span>, <span class="st">'Petal.Width'</span>]
+styles = [<span class="st">'bo'</span>, <span class="st">'rd'</span>, <span class="st">'g*'</span>, <span class="st">'k.'</span>]
+
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">4</span>):
+    col = data[:, i]
+    plt.<span class="fn">figure</span>()
+    plt.<span class="fn">plot</span>(col, styles[i])
+    plt.<span class="fn">axhline</span>(np.<span class="fn">mean</span>(col), color=<span class="st">'y'</span>, label=<span class="st">'moyenne'</span>)
+    plt.<span class="fn">axhline</span>(np.<span class="fn">median</span>(col), color=<span class="st">'m'</span>, label=<span class="st">'médiane'</span>)
+    plt.<span class="fn">title</span>(noms[i]); plt.<span class="fn">legend</span>(); plt.<span class="fn">show</span>()
+    
+    plt.<span class="fn">figure</span>()
+    plt.<span class="fn">hist</span>(col, bins=<span class="nm">20</span>)
+    plt.<span class="fn">title</span>(<span class="st">f'Histogramme </span><span class="nm">{noms[i]}</span><span class="st">'</span>); plt.<span class="fn">show</span>()</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 03</span>
+        <span class="exo-title">Représentation de fonctions — u(t) et du/dt</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Tracer u(t) et sa dérivée pour 8 couples (τm, τs) différents en subplot matplotlib.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+couples = [(<span class="nm">0.1</span>,<span class="nm">1</span>),(<span class="nm">1</span>,<span class="nm">1.1</span>),(<span class="nm">1</span>,<span class="nm">2</span>),(<span class="nm">1</span>,<span class="nm">4</span>),
+           (<span class="nm">1</span>,<span class="nm">0.1</span>),(<span class="nm">1.1</span>,<span class="nm">1</span>),(<span class="nm">2</span>,<span class="nm">1</span>),(<span class="nm">4</span>,<span class="nm">1</span>)]
+xmax = <span class="nm">13</span>
+t = np.<span class="fn">linspace</span>(<span class="nm">0</span>, xmax, <span class="nm">500</span>)
+
+fig, axes = plt.<span class="fn">subplots</span>(<span class="nm">4</span>, <span class="nm">2</span>, figsize=(<span class="nm">10</span>, <span class="nm">12</span>))
+
+<span class="kw">for</span> idx, (tm, ts) <span class="kw">in</span> <span class="fn">enumerate</span>(couples):
+    c = <span class="nm">1</span> <span class="op">/</span> (<span class="nm">1</span> <span class="op">-</span> ts<span class="op">/</span>tm)
+    u  = c <span class="op">*</span> (np.<span class="fn">exp</span>(<span class="op">-</span>t<span class="op">/</span>tm) <span class="op">-</span> np.<span class="fn">exp</span>(<span class="op">-</span>t<span class="op">/</span>ts))
+    du = c <span class="op">*</span> (<span class="op">-</span><span class="nm">1</span><span class="op">/</span>tm<span class="op">*</span>np.<span class="fn">exp</span>(<span class="op">-</span>t<span class="op">/</span>tm) <span class="op">+</span> <span class="nm">1</span><span class="op">/</span>ts<span class="op">*</span>np.<span class="fn">exp</span>(<span class="op">-</span>t<span class="op">/</span>ts))
+    ymax = u.<span class="fn">max</span>()
+    ax = axes[idx<span class="op">//</span><span class="nm">2</span>, idx<span class="op">%</span><span class="nm">2</span>]
+    ax.<span class="fn">plot</span>(t, u, label=<span class="st">'u'</span>)
+    ax.<span class="fn">plot</span>(t, du, label=<span class="st">'du/dt'</span>)
+    ax.<span class="fn">set_xlim</span>(<span class="nm">0</span>, xmax); ax.<span class="fn">set_ylim</span>(<span class="op">-</span><span class="nm">0.25</span>, ymax)
+    ax.<span class="fn">set_title</span>(<span class="st">f'tau_m=</span><span class="nm">{tm}</span><span class="st">, tau_s=</span><span class="nm">{ts}</span><span class="st">'</span>)
+    ax.<span class="fn">legend</span>(fontsize=<span class="nm">7</span>)
+
+plt.<span class="fn">tight_layout</span>(); plt.<span class="fn">show</span>()</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 04</span>
+        <span class="exo-title">Droite des moindres carrés</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Calculer α et β minimisant ‖y − MV‖² par résolution de MᵀMV = Mᵀy. Afficher le nuage et la droite.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+xi = np.<span class="fn">array</span>([<span class="nm">1</span>,<span class="nm">5</span>,<span class="nm">10</span>,<span class="nm">15</span>,<span class="nm">20</span>,<span class="nm">25</span>,<span class="nm">30</span>,<span class="nm">35</span>,<span class="nm">40</span>,<span class="nm">45</span>,<span class="nm">50</span>])
+yi = np.<span class="fn">array</span>([<span class="nm">4.1</span>,<span class="nm">26.4</span>,<span class="nm">39.9</span>,<span class="nm">56.5</span>,<span class="nm">80.1</span>,<span class="nm">112.2</span>,<span class="nm">120.8</span>,<span class="nm">138.0</span>,<span class="nm">160.4</span>,<span class="nm">167</span>,<span class="nm">200.2</span>])
+
+M = np.<span class="fn">column_stack</span>([np.<span class="fn">ones_like</span>(xi), xi])
+V = np.linalg.<span class="fn">solve</span>(M.T <span class="op">@</span> M, M.T <span class="op">@</span> yi)
+alpha, beta = V
+
+<span class="kw">print</span>(<span class="st">f"La droite des moindres carres a pour equation y = </span><span class="nm">{alpha:.4f}</span><span class="st"> + </span><span class="nm">{beta:.4f}</span><span class="st">*x"</span>)
+
+plt.<span class="fn">scatter</span>(xi, yi, label=<span class="st">'données'</span>)
+plt.<span class="fn">plot</span>(xi, alpha <span class="op">+</span> beta<span class="op">*</span>xi, <span class="st">'r-'</span>, label=<span class="st">'moindres carrés'</span>)
+plt.<span class="fn">legend</span>(); plt.<span class="fn">show</span>()</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 05</span>
+        <span class="exo-title">Matrice de corrélation</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Implémenter la fonction <code style="color:var(--accent)">covariance(M)</code>, calculer les valeurs/vecteurs propres, afficher le nuage et les vecteurs propres.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+<span class="kw">def</span> <span class="fn">covariance</span>(M):
+    n, p = M.shape
+    C = np.<span class="fn">zeros</span>((p, p))
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(p):
+        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(p):
+            xi = M[:, i]; xj = M[:, j]
+            C[i, j] = np.<span class="fn">sum</span>((xi <span class="op">-</span> xi.<span class="fn">mean</span>()) <span class="op">*</span> (xj <span class="op">-</span> xj.<span class="fn">mean</span>())) <span class="op">/</span> (n<span class="op">-</span><span class="nm">1</span>)
+    <span class="kw">return</span> C
+
+<span class="cm"># Vérification vs np.cov</span>
+M_test = np.<span class="fn">random.randn</span>(<span class="nm">100</span>, <span class="nm">3</span>)
+<span class="kw">print</span>(np.<span class="fn">allclose</span>(<span class="fn">covariance</span>(M_test), np.<span class="fn">cov</span>(M_test, rowvar=<span class="nm">0</span>)))
+
+<span class="cm"># Chargement Matrice.txt</span>
+M = np.<span class="fn">loadtxt</span>(<span class="st">'Matrice.txt'</span>)
+C = <span class="fn">covariance</span>(M)
+<span class="kw">print</span>(<span class="st">"C ="</span>, C)
+
+val, vec = np.linalg.<span class="fn">eig</span>(C)
+l1, l2 = val.<span class="fn">max</span>(), val.<span class="fn">min</span>()
+i1, i2 = val.<span class="fn">argmax</span>(), val.<span class="fn">argmin</span>()
+varM = np.<span class="fn">var</span>(M)
+
+v1 = vec[:, i1] <span class="op">*</span> varM <span class="op">*</span> l1 <span class="op">/</span> (l1 <span class="op">+</span> l2)
+v2 = vec[:, i2] <span class="op">*</span> varM <span class="op">*</span> l2 <span class="op">/</span> (l1 <span class="op">+</span> l2)
+
+plt.<span class="fn">scatter</span>(M[:,<span class="nm">0</span>], M[:,<span class="nm">1</span>], s=<span class="nm">1</span>, alpha=<span class="nm">0.3</span>)
+m = M.<span class="fn">mean</span>(axis=<span class="nm">0</span>)
+plt.<span class="fn">quiver</span>(<span class="op">*</span>m, <span class="op">*</span>v1, color=<span class="st">'r'</span>, scale=<span class="nm">1</span>, scale_units=<span class="st">'xy'</span>)
+plt.<span class="fn">quiver</span>(<span class="op">*</span>m, <span class="op">*</span>v2, color=<span class="st">'g'</span>, scale=<span class="nm">1</span>, scale_units=<span class="st">'xy'</span>)
+plt.<span class="fn">show</span>()</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     PYTHON TP3
+════════════════════════════════════════ -->
+<section id="py3" class="tp-section">
+  <div class="section-header">
+    <div class="section-icon icon-py">🐍</div>
+    <div>
+      <div class="section-title">Python — TP3</div>
+      <div class="section-desc">NumPy avancé, Classes Python (POO)</div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 01</span>
+        <span class="exo-title">Matrices avec NumPy — matM et matN</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Construire une matrice 4×4 paramétrée par k (<code style="color:var(--accent)">matM</code>), puis une matrice bloc-diagonale avec ligne/colonne spéciales (<code style="color:var(--accent)">matN</code>).</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">matM</span>(k):
+    <span class="kw">return</span> np.<span class="fn">array</span>([
+        [<span class="nm">2</span><span class="op">*</span>k<span class="op">+</span><span class="nm">1</span>, <span class="op">-</span><span class="nm">5</span>,    <span class="nm">0</span>,     k   ],
+        [<span class="op">-</span><span class="nm">5</span>,    <span class="nm">3</span><span class="op">*</span>k<span class="op">+</span><span class="nm">2</span>,<span class="op">-</span><span class="nm">1</span><span class="op">*</span>k<span class="op">+</span><span class="nm">3</span>,<span class="nm">0</span>   ],  <span class="cm"># adapter selon l'énoncé exact</span>
+        [<span class="nm">0</span>,     <span class="op">-</span><span class="nm">1</span>,    <span class="nm">3</span><span class="op">*</span>k<span class="op">-</span><span class="nm">2</span>, <span class="nm">1</span>   ],
+        [k,      <span class="nm">3</span>,     <span class="nm">1</span>,     <span class="nm">7</span><span class="op">*</span>k<span class="op">-</span><span class="nm">3</span>]
+    ], dtype=<span class="fn">float</span>)
+
+<span class="kw">def</span> <span class="fn">matN</span>(n, k0, j0):
+    N = np.<span class="fn">zeros</span>((n, n))
+    <span class="kw">for</span> k <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">0</span>, n, <span class="nm">4</span>):
+        N[k:k<span class="op">+</span><span class="nm">4</span>, k:k<span class="op">+</span><span class="nm">4</span>] = <span class="fn">matM</span>(k<span class="op">//</span><span class="nm">4</span>)
+    <span class="cm"># Ligne k0 : valeur 8 après les blocs déjà modifiés</span>
+    bloc_end = (k0 <span class="op">//</span> <span class="nm">4</span> <span class="op">+</span> <span class="nm">1</span>) <span class="op">*</span> <span class="nm">4</span>
+    N[k0, bloc_end:] = <span class="nm">8</span>
+    <span class="cm"># Colonne j0 : valeur 6 après les blocs</span>
+    bloc_end_j = (j0 <span class="op">//</span> <span class="nm">4</span> <span class="op">+</span> <span class="nm">1</span>) <span class="op">*</span> <span class="nm">4</span>
+    N[bloc_end_j:, j0] = <span class="nm">6</span>
+    <span class="kw">return</span> N
+
+N = <span class="fn">matN</span>(<span class="nm">8</span>, <span class="nm">1</span>, <span class="nm">2</span>)
+<span class="kw">print</span>(N.astype(<span class="fn">int</span>))
+<span class="kw">print</span>(<span class="st">"Trace:"</span>, np.<span class="fn">trace</span>(N))</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 02</span>
+        <span class="exo-title">Classe Droite2d</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Classe modélisant une droite y = v[0]·x + v[1] avec méthodes <code style="color:var(--accent)">__str__</code>, <code style="color:var(--accent)">__eq__</code>, <code style="color:var(--accent)">plot</code>, <code style="color:var(--accent)">intersect</code>.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction — ClasseDroite2d.py</div>
+        <div class="code-block" data-lang="python"><pre><span class="st">"""Module ClasseDroite2d : modélisation d'une droite dans IR²."""</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+<span class="kw">class</span> <span class="fn">Droite2d</span>:
+    <span class="st">"""Droite du plan d'équation y = v[0]*x + v[1]."""</span>
+
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, v=<span class="kw">None</span>, color=<span class="st">"b"</span>, style=<span class="st">"-"</span>):
+        self.v     = np.<span class="fn">array</span>(v) <span class="kw">if</span> v <span class="kw">is not None else</span> np.<span class="fn">array</span>([<span class="nm">0</span>, <span class="nm">0</span>])
+        self.color = color
+        self.style = style
+
+    <span class="kw">def</span> <span class="fn">__str__</span>(self):
+        <span class="kw">return</span> <span class="st">f"Droite d'équation y = </span><span class="nm">{self.v[0]:.2f}</span><span class="st">*x + </span><span class="nm">{self.v[1]:.2f}</span><span class="st">"</span>
+
+    <span class="kw">def</span> <span class="fn">__eq__</span>(self, other):
+        <span class="kw">return</span> np.<span class="fn">max</span>(np.<span class="fn">abs</span>(self.v <span class="op">-</span> other.v)) <span class="op">&lt;</span> <span class="nm">1e-8</span>
+
+    <span class="kw">def</span> <span class="fn">plot</span>(self):
+        x = np.<span class="fn">linspace</span>(<span class="op">-</span><span class="nm">10</span>, <span class="nm">10</span>, <span class="nm">200</span>)
+        plt.<span class="fn">plot</span>(x, self.v[<span class="nm">0</span>]<span class="op">*</span>x <span class="op">+</span> self.v[<span class="nm">1</span>],
+                 color=self.color, linestyle=self.style)
+
+    <span class="kw">def</span> <span class="fn">intersect</span>(self, other):
+        <span class="cm"># v[0]*x + v[1] = other.v[0]*x + other.v[1]</span>
+        <span class="kw">if</span> np.<span class="fn">isclose</span>(self.v[<span class="nm">0</span>], other.v[<span class="nm">0</span>]):
+            <span class="kw">return</span> np.<span class="fn">array</span>([])
+        x = (other.v[<span class="nm">1</span>] <span class="op">-</span> self.v[<span class="nm">1</span>]) <span class="op">/</span> (self.v[<span class="nm">0</span>] <span class="op">-</span> other.v[<span class="nm">0</span>])
+        y = self.v[<span class="nm">0</span>] <span class="op">*</span> x <span class="op">+</span> self.v[<span class="nm">1</span>]
+        <span class="kw">return</span> np.<span class="fn">array</span>([x, y])
+
+<span class="kw">def</span> <span class="fn">intersect</span>(d1, d2):
+    <span class="st">"""Retourne le point d'intersection de deux Droite2d."""</span>
+    <span class="kw">return</span> d1.<span class="fn">intersect</span>(d2)</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 03</span>
+        <span class="exo-title">Classe PWF — Fonctions P0 par morceaux</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Classe <code style="color:var(--accent)">PWF</code> avec attributs y, v, taille. Méthodes : <code style="color:var(--accent)">__str__</code>, multiplication scalaire, <code style="color:var(--accent)">integrate()</code>, <code style="color:var(--accent)">plot()</code>.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction — pwf.py</div>
+        <div class="code-block" data-lang="python"><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+<span class="kw">class</span> <span class="fn">PWF</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, y, v):
+        self.y = np.<span class="fn">array</span>(y)
+        self.v = np.<span class="fn">array</span>(v)
+        self.taille = <span class="fn">len</span>(y)
+
+    <span class="kw">def</span> <span class="fn">__str__</span>(self):
+        <span class="kw">return</span> (<span class="st">f"Fonction constante par morceaux de taille </span><span class="nm">{self.taille}</span><span class="st">,\n"</span>
+                <span class="st">f"définie sur [</span><span class="nm">{self.y[0]:f}</span><span class="st">,</span><span class="nm">{self.y[-1]:f}</span><span class="st">], "</span>
+                <span class="st">f"de valeurs min </span><span class="nm">{self.v.min():f}</span><span class="st"> et max </span><span class="nm">{self.v.max():f}</span><span class="st">"</span>)
+
+    <span class="kw">def</span> <span class="fn">__mul__</span>(self, scalar):
+        <span class="kw">return</span> <span class="fn">PWF</span>(self.y.<span class="fn">copy</span>(), self.v <span class="op">*</span> scalar)
+
+    <span class="kw">def</span> <span class="fn">__rmul__</span>(self, scalar):
+        <span class="kw">return</span> self.<span class="fn">__mul__</span>(scalar)
+
+    <span class="kw">def</span> <span class="fn">integrate</span>(self):
+        result = <span class="nm">0.0</span>
+        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(self.taille <span class="op">-</span> <span class="nm">1</span>):
+            result <span class="op">+=</span> self.v[i] <span class="op">*</span> (self.y[i<span class="op">+</span><span class="nm">1</span>] <span class="op">-</span> self.y[i])
+        <span class="kw">return</span> result
+
+    <span class="kw">def</span> <span class="fn">plot</span>(self, ls=<span class="st">'-'</span>, color=<span class="st">'b'</span>):
+        yw = <span class="fn">double_y</span>(self.y)
+        vw = <span class="fn">double_v</span>(self.v)
+        plt.<span class="fn">plot</span>(yw, vw, ls=ls, color=color)
+
+<span class="kw">def</span> <span class="fn">double_y</span>(y):
+    res = [y[<span class="nm">0</span>]]
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="fn">len</span>(y) <span class="op">-</span> <span class="nm">1</span>):
+        res <span class="op">+=</span> [y[i], y[i]]
+    res.<span class="fn">append</span>(y[<span class="op">-</span><span class="nm">1</span>])
+    <span class="kw">return</span> res
+
+<span class="kw">def</span> <span class="fn">double_v</span>(v):
+    res = []
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(v) <span class="op">-</span> <span class="nm">1</span>):
+        res <span class="op">+=</span> [v[i], v[i]]
+    <span class="kw">return</span> res</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     PYTHON TP4
+════════════════════════════════════════ -->
+<section id="py4" class="tp-section">
+  <div class="section-header">
+    <div class="section-icon icon-py">🐍</div>
+    <div>
+      <div class="section-title">Python — TP4</div>
+      <div class="section-desc">EDO avec SciPy, TCL, Intégration numérique</div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 01</span>
+        <span class="exo-title">EDO ordre 1 — scipy.integrate.odeint</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Résoudre 2·du/dt − 3u = (t+4)e^(3t/2), u(0)=−5. Comparer avec la solution exacte u(t) = (t²/4 + 2t − 5)e^(3t/2).</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">from</span> scipy.integrate <span class="kw">import</span> odeint
+
+<span class="kw">def</span> <span class="fn">f</span>(u, t):
+    <span class="kw">return</span> (<span class="nm">3</span><span class="op">*</span>u[<span class="nm">0</span>] <span class="op">+</span> (t<span class="op">+</span><span class="nm">4</span>)<span class="op">*</span>np.<span class="fn">exp</span>(<span class="nm">1.5</span><span class="op">*</span>t)) <span class="op">/</span> <span class="nm">2</span>
+
+<span class="kw">def</span> <span class="fn">uex</span>(t):
+    <span class="kw">return</span> (<span class="nm">0.25</span><span class="op">*</span>t<span class="op">**</span><span class="nm">2</span> <span class="op">+</span> <span class="nm">2</span><span class="op">*</span>t <span class="op">-</span> <span class="nm">5</span>) <span class="op">*</span> np.<span class="fn">exp</span>(<span class="nm">1.5</span><span class="op">*</span>t)
+
+x = np.<span class="fn">linspace</span>(<span class="nm">0</span>, <span class="nm">3</span>, <span class="nm">21</span>)
+sol = <span class="fn">odeint</span>(f, [<span class="op">-</span><span class="nm">5</span>], x)
+
+plt.<span class="fn">plot</span>(x, <span class="fn">uex</span>(x), <span class="st">'b-'</span>, label=<span class="st">'Exacte'</span>)
+plt.<span class="fn">plot</span>(x, sol[:, <span class="nm">0</span>], <span class="st">'ro'</span>, label=<span class="st">'odeint'</span>)
+plt.<span class="fn">legend</span>(); plt.<span class="fn">show</span>()</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 01b</span>
+        <span class="exo-title">EDO ordre 2</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Résoudre d²y/dt² − 4y = 0, y(0)=2, y'(0)=−1. Solution exacte : y(t) = (3/4)e^(2t) + (5/4)e^(−2t).</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre><span class="kw">def</span> <span class="fn">f2</span>(Y, t):
+    <span class="cm"># Y = [y, y']  →  Y' = [y', 4y]</span>
+    <span class="kw">return</span> [Y[<span class="nm">1</span>], <span class="nm">4</span><span class="op">*</span>Y[<span class="nm">0</span>]]
+
+<span class="kw">def</span> <span class="fn">yex</span>(t):
+    <span class="kw">return</span> <span class="nm">0.75</span><span class="op">*</span>np.<span class="fn">exp</span>(<span class="nm">2</span><span class="op">*</span>t) <span class="op">+</span> <span class="nm">1.25</span><span class="op">*</span>np.<span class="fn">exp</span>(<span class="op">-</span><span class="nm">2</span><span class="op">*</span>t)
+
+x = np.<span class="fn">linspace</span>(<span class="nm">0</span>, <span class="nm">2</span>, <span class="nm">21</span>)
+sol = <span class="fn">odeint</span>(f2, [<span class="nm">2</span>, <span class="op">-</span><span class="nm">1</span>], x)
+
+plt.<span class="fn">plot</span>(x, <span class="fn">yex</span>(x), <span class="st">'b-'</span>, label=<span class="st">'Exacte'</span>)
+plt.<span class="fn">plot</span>(x, sol[:, <span class="nm">0</span>], <span class="st">'ro'</span>, label=<span class="st">'odeint'</span>)
+plt.<span class="fn">legend</span>(); plt.<span class="fn">show</span>()</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 02</span>
+        <span class="exo-title">TCL — Théorème Central Limite</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Simuler S₄₀ (somme de 40 lois de Poisson(8)), 2000 réalisations. Comparer l'histogramme normalisé à la densité normale théorique.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">from</span> scipy.stats <span class="kw">import</span> norm, poisson, binom
+
+n, M, mu = <span class="nm">40</span>, <span class="nm">2000</span>, <span class="nm">8</span>
+sigma = np.<span class="fn">sqrt</span>(mu)
+
+TX = np.random.<span class="fn">poisson</span>(mu, (n, M))
+Sn = TX.<span class="fn">sum</span>(axis=<span class="nm">0</span>)
+
+plt.<span class="fn">hist</span>(Sn, bins=<span class="nm">50</span>, density=<span class="kw">True</span>, alpha=<span class="nm">0.7</span>, label=<span class="st">'Empirique'</span>)
+x = np.<span class="fn">linspace</span>(Sn.<span class="fn">min</span>(), Sn.<span class="fn">max</span>(), <span class="nm">100</span>)
+plt.<span class="fn">plot</span>(x, norm.<span class="fn">pdf</span>(x, n<span class="op">*</span>mu, sigma<span class="op">*</span>np.<span class="fn">sqrt</span>(n)), <span class="st">'r-'</span>, label=<span class="st">'N(nμ,σ²n)'</span>)
+plt.<span class="fn">legend</span>()
+<span class="kw">print</span>(<span class="st">f"Moyenne: </span><span class="nm">{Sn.mean():.2f}</span><span class="st">, Écart-type: </span><span class="nm">{Sn.std():.2f}</span><span class="st">"</span>)
+plt.<span class="fn">show</span>()</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 03</span>
+        <span class="exo-title">Intégration numérique — Méthode des trapèzes</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Implémenter <code style="color:var(--accent)">my_trapz(f, a, b, n)</code> et étudier l'ordre de convergence (ordre 2 attendu) en échelle log-log.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction</div>
+        <div class="code-block" data-lang="python"><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">from</span> scipy.integrate <span class="kw">import</span> quad
+
+<span class="kw">def</span> <span class="fn">my_trapz</span>(f, a, b, n):
+    x = np.<span class="fn">linspace</span>(a, b, n)
+    h = (b <span class="op">-</span> a) <span class="op">/</span> (n <span class="op">-</span> <span class="nm">1</span>)
+    fx = <span class="fn">f</span>(x)
+    <span class="kw">return</span> h <span class="op">*</span> (fx[<span class="nm">0</span>]<span class="op">/</span><span class="nm">2</span> <span class="op">+</span> fx[<span class="nm">1</span>:<span class="op">-</span><span class="nm">1</span>].<span class="fn">sum</span>() <span class="op">+</span> fx[<span class="op">-</span><span class="nm">1</span>]<span class="op">/</span><span class="nm">2</span>)
+
+f = <span class="kw">lambda</span> x: np.<span class="fn">exp</span>(<span class="op">-</span>x<span class="op">**</span><span class="nm">2</span>)<span class="op">*</span>np.<span class="fn">sin</span>(<span class="nm">3</span><span class="op">*</span>x) <span class="op">-</span> <span class="nm">4</span><span class="op">*</span>x<span class="op">*</span>np.<span class="fn">cos</span>(x<span class="op">**</span><span class="nm">2</span>) <span class="op">+</span> <span class="nm">2</span>
+Iref, _ = <span class="fn">quad</span>(f, <span class="nm">0</span>, <span class="nm">10</span>)
+
+ns = [<span class="nm">51</span>, <span class="nm">101</span>, <span class="nm">1001</span>, <span class="nm">5001</span>, <span class="nm">10001</span>, <span class="nm">50001</span>, <span class="nm">100001</span>]
+v1 = np.<span class="fn">array</span>([<span class="fn">my_trapz</span>(f, <span class="nm">0</span>, <span class="nm">10</span>, n) <span class="kw">for</span> n <span class="kw">in</span> ns])
+v2 = np.<span class="fn">full_like</span>(v1, Iref)
+vh = np.<span class="fn">array</span>([<span class="nm">10</span><span class="op">/</span>(n<span class="op">-</span><span class="nm">1</span>) <span class="kw">for</span> n <span class="kw">in</span> ns])
+
+plt.<span class="fn">loglog</span>(vh, np.<span class="fn">abs</span>(v1 <span class="op">-</span> v2))
+plt.<span class="fn">xlabel</span>(<span class="st">'h'</span>); plt.<span class="fn">title</span>(<span class="st">'Erreur en fonction de h'</span>)
+<span class="cm"># Pente ≈ 2 (ordre 2 de la méthode des trapèzes)</span>
+pente = (np.<span class="fn">log</span>(np.<span class="fn">abs</span>(v1[<span class="op">-</span><span class="nm">1</span>]<span class="op">-</span>Iref)) <span class="op">-</span> np.<span class="fn">log</span>(np.<span class="fn">abs</span>(v1[<span class="nm">0</span>]<span class="op">-</span>Iref))) <span class="op">/</span> \
+        (np.<span class="fn">log</span>(vh[<span class="op">-</span><span class="nm">1</span>]) <span class="op">-</span> np.<span class="fn">log</span>(vh[<span class="nm">0</span>]))
+<span class="kw">print</span>(<span class="st">f"Pente: </span><span class="nm">{pente:.2f}</span><span class="st">"</span>)
+plt.<span class="fn">show</span>()</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     C++ TP1
+════════════════════════════════════════ -->
+<section id="cpp1" class="tp-section">
+  <div class="section-header">
+    <div class="section-icon icon-cpp">⚡</div>
+    <div>
+      <div class="section-title">C++ — TP1</div>
+      <div class="section-desc">Fonctions de base, récursion, algorithmes numériques</div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 01</span>
+        <span class="exo-title">Superficie d'un terrain</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Lire largeur et longueur avec <code style="color:var(--accent)">cin</code>, afficher superficie et périmètre avec <code style="color:var(--accent)">cout</code>.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction — terrain.cpp</div>
+        <div class="code-block" data-lang="cpp"><pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="fn">int</span> main() {
+    <span class="fn">double</span> largeur, longueur;
+    cout <span class="op">&lt;&lt;</span> <span class="st">"Entrez la largeur : "</span>;
+    cin  <span class="op">&gt;&gt;</span> largeur;
+    cout <span class="op">&lt;&lt;</span> <span class="st">"Entrez la longueur : "</span>;
+    cin  <span class="op">&gt;&gt;</span> longueur;
+    cout <span class="op">&lt;&lt;</span> <span class="st">"Superficie = "</span> <span class="op">&lt;&lt;</span> largeur <span class="op">*</span> longueur <span class="op">&lt;&lt;</span> endl;
+    cout <span class="op">&lt;&lt;</span> <span class="st">"Périmètre  = "</span> <span class="op">&lt;&lt;</span> <span class="nm">2</span> <span class="op">*</span> (largeur <span class="op">+</span> longueur) <span class="op">&lt;&lt;</span> endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 02-03</span>
+        <span class="exo-title">Moyenne (I et II)</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Calculer la moyenne de 5 valeurs (fixe), puis de n valeurs (demandé à l'utilisateur).</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction — moyenne2.cpp</div>
+        <div class="code-block" data-lang="cpp"><pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="fn">int</span> main() {
+    <span class="fn">int</span> n;
+    cout <span class="op">&lt;&lt;</span> <span class="st">"Nombre de valeurs : "</span>; cin <span class="op">&gt;&gt;</span> n;
+    cout <span class="op">&lt;&lt;</span> <span class="st">"Entrer "</span> <span class="op">&lt;&lt;</span> n <span class="op">&lt;&lt;</span> <span class="st">" valeurs"</span> <span class="op">&lt;&lt;</span> endl;
+    <span class="fn">double</span> somme = <span class="nm">0</span>, val;
+    <span class="kw">for</span> (<span class="fn">int</span> i = <span class="nm">0</span>; i <span class="op">&lt;</span> n; i++) {
+        cin <span class="op">&gt;&gt;</span> val;
+        somme <span class="op">+=</span> val;
+    }
+    cout <span class="op">&lt;&lt;</span> <span class="st">"Moyenne = "</span> <span class="op">&lt;&lt;</span> somme <span class="op">/</span> n <span class="op">&lt;&lt;</span> endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 04</span>
+        <span class="exo-title">Racines d'un polynôme</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Lire a, b, c et calculer le discriminant pour déterminer les racines réelles de ax²+bx+c.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction — poly.cpp</div>
+        <div class="code-block" data-lang="cpp"><pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;cmath&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="fn">int</span> main() {
+    <span class="fn">double</span> a, b, c;
+    cout <span class="op">&lt;&lt;</span> <span class="st">"a b c : "</span>; cin <span class="op">&gt;&gt;</span> a <span class="op">&gt;&gt;</span> b <span class="op">&gt;&gt;</span> c;
+    <span class="fn">double</span> delta = b<span class="op">*</span>b <span class="op">-</span> <span class="nm">4</span><span class="op">*</span>a<span class="op">*</span>c;
+    <span class="kw">if</span> (delta <span class="op">&gt;</span> <span class="nm">0</span>) {
+        cout <span class="op">&lt;&lt;</span> <span class="st">"x1 = "</span> <span class="op">&lt;&lt;</span> (<span class="op">-</span>b<span class="op">-</span>sqrt(delta))<span class="op">/</span>(<span class="nm">2</span><span class="op">*</span>a)
+             <span class="op">&lt;&lt;</span> <span class="st">", x2 = "</span> <span class="op">&lt;&lt;</span> (<span class="op">-</span>b<span class="op">+</span>sqrt(delta))<span class="op">/</span>(<span class="nm">2</span><span class="op">*</span>a) <span class="op">&lt;&lt;</span> endl;
+    } <span class="kw">else if</span> (delta <span class="op">==</span> <span class="nm">0</span>) {
+        cout <span class="op">&lt;&lt;</span> <span class="st">"Racine double : "</span> <span class="op">&lt;&lt;</span> <span class="op">-</span>b<span class="op">/</span>(<span class="nm">2</span><span class="op">*</span>a) <span class="op">&lt;&lt;</span> endl;
+    } <span class="kw">else</span> {
+        cout <span class="op">&lt;&lt;</span> <span class="st">"Pas de racine réelle"</span> <span class="op">&lt;&lt;</span> endl;
+    }
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 05</span>
+        <span class="exo-title">Fonction puissance</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Implémenter <code style="color:var(--accent)">myPow(double x, int m)</code> gérant exposants positifs, négatifs et nuls.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction — myPow.cpp</div>
+        <div class="code-block" data-lang="cpp"><pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;cmath&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="fn">double</span> myPow(<span class="fn">double</span> x, <span class="fn">int</span> m) {
+    <span class="kw">if</span> (m == <span class="nm">0</span>) <span class="kw">return</span> <span class="nm">1.0</span>;
+    <span class="fn">double</span> result = <span class="nm">1.0</span>;
+    <span class="fn">int</span> exp = (m <span class="op">&gt;</span> <span class="nm">0</span>) ? m : <span class="op">-</span>m;
+    <span class="kw">for</span> (<span class="fn">int</span> i = <span class="nm">0</span>; i <span class="op">&lt;</span> exp; i++) result <span class="op">*=</span> x;
+    <span class="kw">return</span> (m <span class="op">&gt;</span> <span class="nm">0</span>) ? result : <span class="nm">1.0</span> <span class="op">/</span> result;
+}
+
+<span class="fn">int</span> main() {
+    cout <span class="op">&lt;&lt;</span> myPow(<span class="nm">2</span>, <span class="nm">3</span>)  <span class="op">&lt;&lt;</span> <span class="st">" (attendu 8)"</span> <span class="op">&lt;&lt;</span> endl;
+    cout <span class="op">&lt;&lt;</span> myPow(<span class="nm">2</span>, <span class="op">-</span><span class="nm">3</span>) <span class="op">&lt;&lt;</span> <span class="st">" (attendu 0.125)"</span> <span class="op">&lt;&lt;</span> endl;
+    cout <span class="op">&lt;&lt;</span> myPow(<span class="nm">5</span>, <span class="nm">0</span>)  <span class="op">&lt;&lt;</span> <span class="st">" (attendu 1)"</span> <span class="op">&lt;&lt;</span> endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 06-07</span>
+        <span class="exo-title">Factorielle itérative et récursive</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Deux versions : <code style="color:var(--accent)">myFactIt</code> avec boucle et <code style="color:var(--accent)">myFactRec</code> récursive.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction — myFact.cpp</div>
+        <div class="code-block" data-lang="cpp"><pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="fn">long long</span> myFactIt(<span class="fn">int</span> n) {
+    <span class="fn">long long</span> r = <span class="nm">1</span>;
+    <span class="kw">for</span> (<span class="fn">int</span> i = <span class="nm">2</span>; i <span class="op">&lt;=</span> n; i++) r <span class="op">*=</span> i;
+    <span class="kw">return</span> r;
+}
+
+<span class="fn">long long</span> myFactRec(<span class="fn">int</span> n) {
+    <span class="kw">if</span> (n <span class="op">&lt;=</span> <span class="nm">1</span>) <span class="kw">return</span> <span class="nm">1</span>;
+    <span class="kw">return</span> n <span class="op">*</span> myFactRec(n <span class="op">-</span> <span class="nm">1</span>);
+}
+
+<span class="fn">int</span> main() {
+    <span class="kw">for</span> (<span class="fn">int</span> n = <span class="nm">0</span>; n <span class="op">&lt;=</span> <span class="nm">10</span>; n++)
+        cout <span class="op">&lt;&lt;</span> n <span class="op">&lt;&lt;</span> <span class="st">"! = "</span> <span class="op">&lt;&lt;</span> myFactIt(n)
+             <span class="op">&lt;&lt;</span> <span class="st">" | rec = "</span> <span class="op">&lt;&lt;</span> myFactRec(n) <span class="op">&lt;&lt;</span> endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 08</span>
+        <span class="exo-title">Racine carrée — Méthode de Héron</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Implémenter <code style="color:var(--accent)">mySqrt(double x)</code> par la méthode de Héron (suite xₙ₊₁ = (xₙ + x/xₙ)/2), sans utiliser <code style="color:var(--accent)">sqrt</code>.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction — mySqrt.cpp</div>
+        <div class="code-block" data-lang="cpp"><pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;iomanip&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="fn">double</span> mySqrt(<span class="fn">double</span> x) {
+    <span class="kw">if</span> (x <span class="op">&lt;</span> <span class="nm">0</span>) { cout <span class="op">&lt;&lt;</span> <span class="st">"Erreur: négatif"</span>; <span class="kw">return</span> <span class="op">-</span><span class="nm">1</span>; }
+    <span class="kw">if</span> (x == <span class="nm">0</span>) <span class="kw">return</span> <span class="nm">0</span>;
+    <span class="fn">double</span> xn = x, eps = <span class="nm">1e-12</span>;
+    <span class="kw">while</span> (true) {
+        <span class="fn">double</span> xn1 = <span class="nm">0.5</span> <span class="op">*</span> (xn <span class="op">+</span> x <span class="op">/</span> xn);
+        <span class="kw">if</span> (xn1 <span class="op">-</span> xn <span class="op">&lt;</span> eps <span class="op">&amp;&amp;</span> xn <span class="op">-</span> xn1 <span class="op">&lt;</span> eps) <span class="kw">break</span>;
+        xn = xn1;
+    }
+    <span class="kw">return</span> xn;
+}
+
+<span class="fn">int</span> main() {
+    cout <span class="op">&lt;&lt;</span> setprecision(<span class="nm">12</span>);
+    cout <span class="op">&lt;&lt;</span> <span class="st">"sqrt(2)  = "</span> <span class="op">&lt;&lt;</span> mySqrt(<span class="nm">2</span>)   <span class="op">&lt;&lt;</span> endl;
+    cout <span class="op">&lt;&lt;</span> <span class="st">"sqrt(9)  = "</span> <span class="op">&lt;&lt;</span> mySqrt(<span class="nm">9</span>)   <span class="op">&lt;&lt;</span> endl;
+    cout <span class="op">&lt;&lt;</span> <span class="st">"sqrt(144)= "</span> <span class="op">&lt;&lt;</span> mySqrt(<span class="nm">144</span>) <span class="op">&lt;&lt;</span> endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     C++ TP2
+════════════════════════════════════════ -->
+<section id="cpp2" class="tp-section">
+  <div class="section-header">
+    <div class="section-icon icon-cpp">⚡</div>
+    <div>
+      <div class="section-title">C++ — TP2</div>
+      <div class="section-desc">Surcharge, tableaux, pointeurs, lois de probabilité</div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 01</span>
+        <span class="exo-title">Surcharge de fonctions — myMax</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Trois versions de <code style="color:var(--accent)">myMax</code> : 3 int, 3 double, tableau de 3 int.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction — myMax.cpp</div>
+        <div class="code-block" data-lang="cpp"><pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="fn">int</span>    myMax(<span class="fn">int</span> a, <span class="fn">int</span> b, <span class="fn">int</span> c)       { <span class="kw">return</span> (a>b) ? (a>c?a:c) : (b>c?b:c); }
+<span class="fn">double</span> myMax(<span class="fn">double</span> a, <span class="fn">double</span> b, <span class="fn">double</span> c){ <span class="kw">return</span> (a>b) ? (a>c?a:c) : (b>c?b:c); }
+<span class="fn">int</span>    myMax(<span class="fn">int</span> t[<span class="nm">3</span>])                   { <span class="kw">return</span> myMax(t[<span class="nm">0</span>], t[<span class="nm">1</span>], t[<span class="nm">2</span>]); }
+
+<span class="fn">int</span> main() {
+    cout <span class="op">&lt;&lt;</span> myMax(<span class="nm">3</span>, <span class="nm">7</span>, <span class="nm">5</span>)          <span class="op">&lt;&lt;</span> endl; <span class="cm">// 7</span>
+    cout <span class="op">&lt;&lt;</span> myMax(<span class="nm">3.1</span>, <span class="nm">7.9</span>, <span class="nm">5.5</span>)    <span class="op">&lt;&lt;</span> endl; <span class="cm">// 7.9</span>
+    <span class="fn">int</span> t[] = {<span class="nm">4</span>, <span class="nm">9</span>, <span class="nm">2</span>};
+    cout <span class="op">&lt;&lt;</span> myMax(t)               <span class="op">&lt;&lt;</span> endl; <span class="cm">// 9</span>
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 02</span>
+        <span class="exo-title">Tableaux de double — statistiques</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Fonctions <code style="color:var(--accent)">moyenne</code>, <code style="color:var(--accent)">variance</code>, <code style="color:var(--accent)">ecart</code>, <code style="color:var(--accent)">printStats</code>, générateurs aléatoires avec pointeurs.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction — exo2.cpp</div>
+        <div class="code-block" data-lang="cpp"><pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;cmath&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;cstdlib&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;ctime&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="fn">double</span> moyenne(<span class="fn">double</span><span class="op">*</span> t, <span class="fn">int</span> n) {
+    <span class="fn">double</span> s = <span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="fn">int</span> i=<span class="nm">0</span>; i<n; i++) s += t[i];
+    <span class="kw">return</span> s / n;
+}
+
+<span class="fn">double</span> variance(<span class="fn">double</span><span class="op">*</span> t, <span class="fn">int</span> n) {
+    <span class="fn">double</span> m = moyenne(t, n), s = <span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="fn">int</span> i=<span class="nm">0</span>; i<n; i++) s += (t[i]-m)<span class="op">*</span>(t[i]-m);
+    <span class="kw">return</span> s / n;
+}
+
+<span class="fn">double</span> ecart(<span class="fn">double</span><span class="op">*</span> t, <span class="fn">int</span> n) { <span class="kw">return</span> sqrt(variance(t, n)); }
+
+<span class="fn">void</span> printStats(<span class="fn">double</span><span class="op">*</span> t, <span class="fn">int</span> n) {
+    <span class="fn">int</span> affich = (n > <span class="nm">10</span>) ? <span class="nm">10</span> : n;
+    <span class="kw">if</span> (n > <span class="nm">10</span>) cout <span class="op">&lt;&lt;</span> <span class="st">"10 premiers éléments: "</span>;
+    <span class="kw">for</span> (<span class="fn">int</span> i=<span class="nm">0</span>; i<affich; i++) cout <span class="op">&lt;&lt;</span> t[i] <span class="op">&lt;&lt;</span> <span class="st">" "</span>;
+    cout <span class="op">&lt;&lt;</span> endl;
+    cout <span class="op">&lt;&lt;</span> <span class="st">"Moyenne = "</span> <span class="op">&lt;&lt;</span> moyenne(t,n)
+         <span class="op">&lt;&lt;</span> <span class="st">", variance = "</span> <span class="op">&lt;&lt;</span> variance(t,n)
+         <span class="op">&lt;&lt;</span> <span class="st">" et écart-type = "</span> <span class="op">&lt;&lt;</span> ecart(t,n) <span class="op">&lt;&lt;</span> endl;
+}
+
+<span class="fn">double</span> get_rand_number() { <span class="kw">return</span> (<span class="fn">double</span>)rand() / RAND_MAX; }
+
+<span class="fn">double</span><span class="op">*</span> array_rand(<span class="fn">int</span> n) {
+    <span class="fn">double</span><span class="op">*</span> t = <span class="kw">new</span> <span class="fn">double</span>[n];
+    <span class="kw">for</span> (<span class="fn">int</span> i=<span class="nm">0</span>; i<n; i++) t[i] = get_rand_number();
+    <span class="kw">return</span> t;
+}
+
+<span class="fn">double</span><span class="op">*</span> array_expo(<span class="fn">int</span> n, <span class="fn">double</span> mu) {
+    <span class="fn">double</span><span class="op">*</span> t = array_rand(n);
+    <span class="kw">for</span> (<span class="fn">int</span> i=<span class="nm">0</span>; i<n; i++) t[i] = (<span class="op">-</span><span class="nm">1.0</span>/mu) <span class="op">*</span> log(t[i]);
+    <span class="kw">return</span> t;
+}
+
+<span class="fn">int</span> main() {
+    srand(time(NULL));
+    <span class="fn">double</span><span class="op">*</span> t = array_rand(<span class="nm">200</span>);
+    printStats(t, <span class="nm">200</span>);
+    <span class="kw">delete</span>[] t;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     C++ TP3
+════════════════════════════════════════ -->
+<section id="cpp3" class="tp-section">
+  <div class="section-header">
+    <div class="section-icon icon-cpp">⚡</div>
+    <div>
+      <div class="section-title">C++ — TP3</div>
+      <div class="section-desc">Chaînes, structures, lois de probabilité, spikes</div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 02</span>
+        <span class="exo-title">Chaînes de caractères</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Lire une chaîne, afficher sa taille, la doubler, la concaténer avec un entier.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction — chaines.cpp</div>
+        <div class="code-block" data-lang="cpp"><pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;string&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="fn">int</span> main() {
+    cout <span class="op">&lt;&lt;</span> <span class="st">"Entrer une chaîne de caractères : "</span>;
+    string s; cin <span class="op">&gt;&gt;</span> s;
+    cout <span class="op">&lt;&lt;</span> <span class="st">"Chaîne : "</span> <span class="op">&lt;&lt;</span> s <span class="op">&lt;&lt;</span> endl;
+    cout <span class="op">&lt;&lt;</span> <span class="st">"Taille : "</span> <span class="op">&lt;&lt;</span> s.size() <span class="op">&lt;&lt;</span> endl;
+    cout <span class="op">&lt;&lt;</span> <span class="st">"Doublée : "</span> <span class="op">&lt;&lt;</span> s <span class="op">+</span> s <span class="op">&lt;&lt;</span> endl;
+    <span class="fn">int</span> num = <span class="nm">42</span>;
+    cout <span class="op">&lt;&lt;</span> s <span class="op">+</span> to_string(num) <span class="op">&lt;&lt;</span> endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 03</span>
+        <span class="exo-title">Structure RandV — Lois de probabilité</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Structure <code style="color:var(--accent)">RandV</code> avec num, α, β. Fonctions <code style="color:var(--accent)">affiche</code> et <code style="color:var(--accent)">compute</code> pour générer des tirages selon la loi choisie.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction — proba.cpp (extrait)</div>
+        <div class="code-block" data-lang="cpp"><pre><span class="kw">struct</span> RandV {
+    <span class="fn">int</span>    num;
+    <span class="fn">double</span> alpha, beta;
+};
+
+<span class="fn">void</span> affiche(<span class="kw">const</span> RandV<span class="op">&amp;</span> r) {
+    <span class="kw">switch</span> (r.num) {
+        <span class="kw">case</span> <span class="nm">1</span>: cout <span class="op">&lt;&lt;</span> <span class="st">"Loi uniforme U(0,1)"</span>; <span class="kw">break</span>;
+        <span class="kw">case</span> <span class="nm">2</span>: cout <span class="op">&lt;&lt;</span> <span class="st">"Loi exponentielle E("</span> <span class="op">&lt;&lt;</span> r.alpha <span class="op">&lt;&lt;</span> <span class="st">")"</span>; <span class="kw">break</span>;
+        <span class="kw">case</span> <span class="nm">3</span>: cout <span class="op">&lt;&lt;</span> <span class="st">"Loi uniforme U("</span> <span class="op">&lt;&lt;</span> r.alpha <span class="op">&lt;&lt;</span> <span class="st">","</span> <span class="op">&lt;&lt;</span> r.beta <span class="op">&lt;&lt;</span> <span class="st">")"</span>; <span class="kw">break</span>;
+        <span class="kw">case</span> <span class="nm">4</span>: cout <span class="op">&lt;&lt;</span> <span class="st">"Loi normale N(0,1)"</span>; <span class="kw">break</span>;
+    }
+    cout <span class="op">&lt;&lt;</span> endl;
+}
+
+<span class="fn">double</span><span class="op">*</span> compute(<span class="kw">const</span> RandV<span class="op">&amp;</span> r, <span class="fn">int</span> N) {
+    affiche(r);
+    <span class="kw">switch</span> (r.num) {
+        <span class="kw">case</span> <span class="nm">1</span>: <span class="kw">return</span> array_rand(N);
+        <span class="kw">case</span> <span class="nm">2</span>: <span class="kw">return</span> array_expo(N, r.alpha);
+        <span class="kw">default</span>: <span class="kw">return</span> array_rand(N);
+    }
+}</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 04</span>
+        <span class="exo-title">Structure Spike — Neurosciences</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Structure <code style="color:var(--accent)">Spike</code> (t, n). Fonctions <code style="color:var(--accent)">nNeur</code>, <code style="color:var(--accent)">countTotal</code>, <code style="color:var(--accent)">count</code> pour analyser des données de neurones.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction — spike.cpp</div>
+        <div class="code-block" data-lang="cpp"><pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">struct</span> Spike { <span class="fn">double</span> t; <span class="fn">int</span> n; };
+
+<span class="fn">void</span> affiche(<span class="kw">const</span> Spike<span class="op">&amp;</span> s) {
+    cout <span class="op">&lt;&lt;</span> <span class="st">"Spike au temps "</span> <span class="op">&lt;&lt;</span> s.t <span class="op">&lt;&lt;</span> <span class="st">", neurone "</span> <span class="op">&lt;&lt;</span> s.n <span class="op">&lt;&lt;</span> endl;
+}
+
+<span class="fn">int</span> nNeur(Spike<span class="op">*</span> t, <span class="fn">int</span> ns) {
+    <span class="fn">int</span> maxN = <span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="fn">int</span> i=<span class="nm">0</span>; i<ns; i++) <span class="kw">if</span> (t[i].n > maxN) maxN = t[i].n;
+    <span class="kw">return</span> maxN <span class="op">+</span> <span class="nm">1</span>;
+}
+
+<span class="fn">int</span> countTotal(<span class="fn">double</span> a, <span class="fn">double</span> b, Spike<span class="op">*</span> t, <span class="fn">int</span> ns) {
+    <span class="fn">int</span> cnt = <span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="fn">int</span> i=<span class="nm">0</span>; i<ns; i++) <span class="kw">if</span> (t[i].t >= a <span class="op">&amp;&amp;</span> t[i].t < b) cnt++;
+    <span class="kw">return</span> cnt;
+}
+
+<span class="fn">int</span><span class="op">*</span> count(<span class="fn">double</span> a, <span class="fn">double</span> b, Spike<span class="op">*</span> t, <span class="fn">int</span> ns) {
+    <span class="fn">int</span> nn = nNeur(t, ns);
+    <span class="fn">int</span><span class="op">*</span> cnt = <span class="kw">new</span> <span class="fn">int</span>[nn]();
+    <span class="kw">for</span> (<span class="fn">int</span> i=<span class="nm">0</span>; i<ns; i++)
+        <span class="kw">if</span> (t[i].t >= a <span class="op">&amp;&amp;</span> t[i].t < b) cnt[t[i].n]++;
+    <span class="kw">return</span> cnt;
+}</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     C++ TP4
+════════════════════════════════════════ -->
+<section id="cpp4" class="tp-section">
+  <div class="section-header">
+    <div class="section-icon icon-cpp">⚡</div>
+    <div>
+      <div class="section-title">C++ — TP4</div>
+      <div class="section-desc">Classes theNode, theEdge, fonctions auxiliaires sur graphes</div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 01</span>
+        <span class="exo-title">Classe theNode</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Classe modélisant un nœud de graphe avec attribut privé <code style="color:var(--accent)">_index</code>, constructeurs, <code style="color:var(--accent)">affiche()</code> et <code style="color:var(--accent)">getIndex()</code>.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction — theNode.hh + theNode.cpp</div>
+        <div class="code-block" data-lang="cpp"><pre><span class="cm">// theNode.hh</span>
+<span class="kw">#ifndef</span> THENODE_HH
+<span class="kw">#define</span> THENODE_HH
+<span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">class</span> theNode {
+<span class="kw">private</span>:
+    <span class="fn">int</span> _index;
+<span class="kw">public</span>:
+    theNode();
+    theNode(<span class="fn">int</span> idx);
+    <span class="fn">void</span> affiche() <span class="kw">const</span>;
+    <span class="fn">int</span>  getIndex() <span class="kw">const</span>;
+};
+<span class="kw">#endif</span>
+
+<span class="cm">// theNode.cpp</span>
+<span class="kw">#include</span> <span class="st">"theNode.hh"</span>
+theNode::theNode() {}
+theNode::theNode(<span class="fn">int</span> idx) : _index(idx) {}
+<span class="fn">void</span> theNode::affiche() <span class="kw">const</span> {
+    cout <span class="op">&lt;&lt;</span> <span class="st">"Node of index "</span> <span class="op">&lt;&lt;</span> _index <span class="op">&lt;&lt;</span> endl;
+}
+<span class="fn">int</span> theNode::getIndex() <span class="kw">const</span> { <span class="kw">return</span> _index; }</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 02</span>
+        <span class="exo-title">Classe theEdge</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p>Classe modélisant une arête avec deux nœuds, attribut statique <code style="color:var(--accent)">edgeIndex</code>, constructeurs et <code style="color:var(--accent)">affiche()</code>.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction — theEdge.hh + theEdge.cpp</div>
+        <div class="code-block" data-lang="cpp"><pre><span class="cm">// theEdge.hh</span>
+<span class="kw">#ifndef</span> THEEDGE_HH
+<span class="kw">#define</span> THEEDGE_HH
+<span class="kw">#include</span> <span class="st">"theNode.hh"</span>
+
+<span class="kw">class</span> theEdge {
+<span class="kw">private</span>:
+    <span class="fn">int</span>     _num;
+    theNode _n[<span class="nm">2</span>];
+<span class="kw">public</span>:
+    <span class="kw">static</span> <span class="fn">int</span> edgeIndex;
+    theEdge();
+    theEdge(<span class="kw">const</span> theNode<span class="op">&amp;</span> n0, <span class="kw">const</span> theNode<span class="op">&amp;</span> n1);
+    <span class="fn">void</span> affiche() <span class="kw">const</span>;
+};
+<span class="kw">#endif</span>
+
+<span class="cm">// theEdge.cpp</span>
+<span class="kw">#include</span> <span class="st">"theEdge.hh"</span>
+<span class="fn">int</span> theEdge::edgeIndex = <span class="nm">0</span>;
+theEdge::theEdge() {}
+theEdge::theEdge(<span class="kw">const</span> theNode<span class="op">&amp;</span> n0, <span class="kw">const</span> theNode<span class="op">&amp;</span> n1) {
+    _n[<span class="nm">0</span>] = n0; _n[<span class="nm">1</span>] = n1;
+    _num = ++edgeIndex;
+}
+<span class="fn">void</span> theEdge::affiche() <span class="kw">const</span> {
+    cout <span class="op">&lt;&lt;</span> <span class="st">"Edge number "</span> <span class="op">&lt;&lt;</span> _num
+         <span class="op">&lt;&lt;</span> <span class="st">", with Node of index "</span> <span class="op">&lt;&lt;</span> _n[<span class="nm">0</span>].getIndex()
+         <span class="op">&lt;&lt;</span> <span class="st">" and Node of index "</span>   <span class="op">&lt;&lt;</span> _n[<span class="nm">1</span>].getIndex() <span class="op">&lt;&lt;</span> endl;
+}</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exo-card" onclick="toggleCard(this)">
+    <div class="exo-header">
+      <div class="exo-header-left">
+        <span class="exo-num">EXO 03</span>
+        <span class="exo-title">Fonctions auxiliaires — append et findUnique</span>
+      </div>
+      <span class="exo-chevron">▼</span>
+    </div>
+    <div class="exo-body" onclick="e=>e.stopPropagation()">
+      <p><code style="color:var(--accent)">append</code> : concatène deux tableaux. <code style="color:var(--accent)">findUnique</code> : éléments uniques d'un tableau en conservant l'ordre.</p>
+      <button class="correction-btn" onclick="toggleCorrection(this)">▶ Voir la correction</button>
+      <div class="correction-block">
+        <div class="correction-label">✓ Correction — main.cpp</div>
+        <div class="code-block" data-lang="cpp"><pre><span class="fn">int</span> append(<span class="fn">int</span><span class="op">*</span> t0, <span class="fn">int</span> m0, <span class="fn">int</span><span class="op">*</span> t1, <span class="fn">int</span> m1, <span class="fn">int</span><span class="op">*&amp;</span> t2) {
+    t2 = <span class="kw">new</span> <span class="fn">int</span>[m0 <span class="op">+</span> m1];
+    <span class="kw">for</span> (<span class="fn">int</span> i=<span class="nm">0</span>; i<m0; i++) t2[i]    = t0[i];
+    <span class="kw">for</span> (<span class="fn">int</span> i=<span class="nm">0</span>; i<m1; i++) t2[m0+i] = t1[i];
+    <span class="kw">return</span> m0 <span class="op">+</span> m1;
+}
+
+<span class="fn">int</span> findUnique(<span class="fn">int</span><span class="op">*</span> t, <span class="fn">int</span> m, <span class="fn">int</span><span class="op">*&amp;</span> v) {
+    v = <span class="kw">new</span> <span class="fn">int</span>[m];
+    <span class="fn">int</span> p = <span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="fn">int</span> i=<span class="nm">0</span>; i<m; i++) {
+        <span class="fn">bool</span> found = <span class="kw">false</span>;
+        <span class="kw">for</span> (<span class="fn">int</span> j=<span class="nm">0</span>; j<p; j++) <span class="kw">if</span> (v[j] == t[i]) { found = <span class="kw">true</span>; <span class="kw">break</span>; }
+        <span class="kw">if</span> (!found) v[p++] = t[i];
+    }
+    <span class="kw">return</span> p;
+}
+
+<span class="cm">// Test dans main :</span>
+<span class="cm">// t0 = {1,6,2,3}, t1 = {2,1,4}</span>
+<span class="cm">// append → {1,6,2,3,2,1,4}</span>
+<span class="cm">// findUnique → {1,6,2,3,4} (p=5)</span></pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ════════════════════════════════════════
+     HIDDEN AI SEARCH BAR
+════════════════════════════════════════ -->
+<div class="ai-section">
+  <p class="ai-hint">✦ assistant pédagogique ✦</p>
+  <p class="ai-title">Une question sur les TPs ?</p>
+  <div class="ai-search-wrap">
+    <input class="ai-input" id="aiInput" type="text"
+      placeholder="Ex: Comment fonctionne odeint en Python ?"
+      onkeydown="if(event.key==='Enter') askAI()">
+    <button class="ai-btn" id="aiBtn" onclick="askAI()">Demander ✦</button>
+  </div>
+  <div class="ai-loading" id="aiLoading">
+    <span class="dot-anim">Gemini réfléchit</span>
+  </div>
+  <div class="ai-response" id="aiResponse"></div>
+</div>
+
+<footer>
+  Révision TP UNICA · M1 IM-MFA · Université Côte d'Azur · 2025-26
+</footer>
+
+<script>
+// ── NAVIGATION ──
+function showSection(id) {
+  document.querySelectorAll('.tp-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── CARDS ──
+function toggleCard(card) {
+  card.classList.toggle('open');
+}
+
+// ── CORRECTIONS ──
+function toggleCorrection(btn) {
+  const block = btn.nextElementSibling;
+  block.classList.toggle('visible');
+  btn.textContent = block.classList.contains('visible')
+    ? '▼ Masquer la correction'
+    : '▶ Voir la correction';
+}
+
+// ── AI SEARCH ──
+const WORKER_URL = 'https://gemini-proxy.mattia-malherbe.workers.dev';
+
+async function askAI() {
+  const input = document.getElementById('aiInput');
+  const btn   = document.getElementById('aiBtn');
+  const load  = document.getElementById('aiLoading');
+  const resp  = document.getElementById('aiResponse');
+  const q = input.value.trim();
+  if (!q) return;
+
+  btn.disabled = true;
+  load.classList.add('visible');
+  resp.classList.remove('visible');
+  resp.textContent = '';
+
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q })
+    });
+    const data = await res.json();
+    resp.textContent = data.answer || "Pas de réponse.";
+    resp.classList.add('visible');
+  } catch(e) {
+    resp.textContent = "Erreur de connexion au serveur. Vérifiez votre Worker Cloudflare.";
+    resp.classList.add('visible');
+  }
+
+  load.classList.remove('visible');
+  btn.disabled = false;
+}
+</script>
+</body>
+</html>
